@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 import { sendEmail } from '../resend';
 import { fromHono } from 'chanfana';
 import { generarEmailHTML } from '../utils/email-template';
-import { requireAdminToken } from '..';
+import { requireRole } from '../middleware/auth';
 
 export const carroRoutes = fromHono(new Hono());
 
@@ -163,7 +163,7 @@ carroRoutes.get('/lista/:ciudadanoId', async (c: Context) => {
 });
 
 // GET /carro/tramitados/:ciudadanoId - Listar todos los carros tramitados de un ciudadano (solo admin)
-carroRoutes.get('/tramitados/:ciudadanoId', async (c: Context) => {
+carroRoutes.get('/tramitados/:ciudadanoId', requireRole(['administrador', 'vendedor']), async (c: Context) => {
   const db = c.env.DB;
   const ciudadanoId = Number(c.req.param('ciudadanoId'));
   // Traer solo los carros tramitados del ciudadano
@@ -196,7 +196,7 @@ carroRoutes.get('/tramitados/:ciudadanoId', async (c: Context) => {
 });
 
 // PUT /carro/:carroId - Editar atributos del carro (admin)
-carroRoutes.put('/:carroId', async (c: Context) => {
+carroRoutes.put('/:carroId', requireRole(['administrador', 'vendedor']), async (c: Context) => {
   const db = c.env.DB;
   const carroId = Number(c.req.param('carroId'));
   const data = await c.req.json();
